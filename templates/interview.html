@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Live AI Interview - PrepAI{% endblock %}
+
+{% block content %}
+<div id="session-metadata" data-session-id="{{ interview_session.id }}" style="display:none;"></div>
+
+<div class="fade-in">
+    <!-- Top Header Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <span class="badge badge-primary" style="font-size: 0.95rem; padding: 0.5rem 1rem;">
+                <i class="fas fa-briefcase"></i> {{ interview_session.job_role }}
+            </span>
+            <span class="badge badge-amber" style="font-size: 0.95rem; padding: 0.5rem 1rem;">
+                <i class="fas fa-layer-group"></i> {{ interview_session.interview_type }}
+            </span>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Level: {{ interview_session.experience_level }}</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(0, 0, 0, 0.4); padding: 0.4rem 1rem; border-radius: var(--radius-full); border: 1px solid var(--border-color);">
+                <i class="fas fa-clock" style="color: var(--accent-cyan);"></i>
+                <span id="timer-display" style="font-family: var(--font-code); font-weight: 600; font-size: 1.1rem; color: var(--text-main);">00:00</span>
+            </div>
+            <div style="color: var(--text-muted); font-weight: 600;">
+                Question <span id="q-number" style="color: var(--primary); font-size: 1.2rem;">1</span> of <span id="total-q">5</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interview Layout -->
+    <div class="interview-container">
+        <!-- Left Panel: Virtual AI Interviewer Avatar & WebCam Feed -->
+        <div class="avatar-panel">
+            <div class="glass-card ai-avatar-card">
+                <div class="avatar-orb" id="avatar-orb">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h4 style="margin-top: 1rem; font-size: 1.1rem;">AI Interviewer</h4>
+                <p style="color: var(--text-muted); font-size: 0.8rem;">Evaluator Assistant</p>
+
+                <!-- Audio Waveform Visualization -->
+                <div class="audio-waveform" id="audio-waveform">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+
+                <button id="btn-speak-question" class="btn btn-secondary" style="margin-top: 1rem; width: 100%; font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-volume-up"></i> Read Question Aloud
+                </button>
+            </div>
+
+            <!-- Webcam Preview Panel -->
+            <div class="glass-card" style="padding: 1rem; text-align: center;">
+                <div id="webcam-placeholder" style="height: 150px; background: rgba(0, 0, 0, 0.4); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-subtle);">
+                    <i class="fas fa-video-slash" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                    <span style="font-size: 0.85rem;">Camera Off</span>
+                </div>
+                <video id="webcam-video" autoplay playsinline muted style="width: 100%; height: 150px; border-radius: var(--radius-md); object-fit: cover; display: none;"></video>
+                <button id="btn-toggle-webcam" class="btn btn-secondary" style="margin-top: 0.75rem; width: 100%; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                    <i class="fas fa-video"></i> Turn Camera On
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Panel: Question & Answer Interaction -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Question Display Card -->
+            <div class="glass-card">
+                <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem;">
+                    <span id="category-badge" class="badge badge-primary">Category</span>
+                    <span id="difficulty-badge" class="badge badge-amber">Medium</span>
+                </div>
+                <h3 id="question-text" style="font-size: 1.35rem; line-height: 1.5; color: var(--text-main);">
+                    Loading interview question...
+                </h3>
+            </div>
+
+            <!-- Answer Input Editor & Speech Record -->
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <label class="form-label" style="margin-bottom: 0; font-size: 1rem;">Your Response (Voice or Typed Text)</label>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button id="btn-mic" class="btn btn-mic" title="Toggle Voice Recording">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="answer-input" class="form-control" placeholder="Speak your answer using the microphone or type out your response in detail..." style="min-height: 170px;"></textarea>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-info-circle"></i> Tip: Use structured answers and cover key technical terms.</span>
+                    <button id="btn-submit-answer" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit & Grade
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-Time Evaluation Feedback Card (hidden until submitted) -->
+            <div id="feedback-card" class="glass-card" style="display: none; border-color: var(--border-glow); background: rgba(26, 37, 62, 0.75);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+                    <div>
+                        <h4 style="font-size: 1.25rem; color: #a5b4fc;"><i class="fas fa-robot"></i> AI Evaluation Analysis</h4>
+                        <p id="fb-text" style="color: var(--text-main); font-size: 0.95rem; margin-top: 0.5rem; line-height: 1.5;"></p>
+                    </div>
+                    <div class="score-circle">
+                        <span id="fb-overall-score" class="score-num">85</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                </div>
+
+                <!-- Scores Breakdown -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: rgba(0, 0, 0, 0.25); padding: 1rem; border-radius: var(--radius-md);">
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Technical Depth</div>
+                        <div id="fb-tech-score" style="font-weight: 700; font-size: 1.1rem; color: var(--accent-cyan);">80%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Communication</div>
+                        <div id="fb-comm-score" style="font-weight: 700; font-size: 1.1rem; color: var(--accent-emerald);">85%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Problem Solving</div>
+                        <div id="fb-ps-score" style="font-weight: 700; font-size: 1.1rem; color: var(--accent-amber);">90%</div>
+                    </div>
+                </div>
+
+                <!-- Missing Concepts & Model Answer -->
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.9rem; font-weight: 600; color: #fda4af; margin-bottom: 0.3rem;">
+                        <i class="fas fa-exclamation-triangle"></i> Key Terms / Points to Include:
+                    </div>
+                    <div id="fb-missing" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+                </div>
+
+                <details style="background: rgba(0, 0, 0, 0.3); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <summary style="cursor: pointer; font-weight: 600; color: var(--accent-cyan); font-size: 0.9rem;">
+                        <i class="fas fa-lightbulb"></i> View Benchmark Model Answer
+                    </summary>
+                    <p id="fb-model-answer" style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;"></p>
+                </details>
+            </div>
+
+            <!-- Bottom Question Navigation -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button id="btn-prev" class="btn btn-secondary">
+                    <i class="fas fa-chevron-left"></i> Previous Question
+                </button>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="btn-next" class="btn btn-secondary">
+                        Next Question <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button id="btn-finish" class="btn btn-success" style="display: none;">
+                        <i class="fas fa-check-circle"></i> Finish Interview
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

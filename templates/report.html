@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview Report Card - PrepAI{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 1000px; margin: 1rem auto;">
+    <!-- Top Action Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem;">Interview Report Card</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+                Completed on {{ interview_session.created_at.strftime('%B %d, %Y') }} &bull; {{ interview_session.job_role }} ({{ interview_session.interview_type }})
+            </p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <button onclick="window.print()" class="btn btn-secondary">
+                <i class="fas fa-print"></i> Export / Print Report
+            </button>
+            <a href="{{ url_for('setup') }}" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Practice Again
+            </a>
+        </div>
+    </div>
+
+    <!-- Overall Summary Glass Card -->
+    <div class="glass-card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(18, 26, 44, 0.9), rgba(26, 37, 62, 0.9));">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <span class="badge badge-primary" style="font-size: 1rem; padding: 0.5rem 1.2rem;">
+                        {{ interview_session.job_role }}
+                    </span>
+                    <span class="badge badge-amber" style="font-size: 1rem; padding: 0.5rem 1.2rem;">
+                        {{ interview_session.interview_type }}
+                    </span>
+                </div>
+
+                <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">AI Performance Executive Summary</h3>
+                <p style="color: var(--text-main); font-size: 1.05rem; line-height: 1.6; max-width: 650px;">
+                    {{ interview_session.summary_feedback }}
+                </p>
+            </div>
+
+            <!-- Score Badge Circle -->
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <div class="score-circle" style="width: 130px; height: 130px; border-width: 8px;">
+                    <span class="score-num" style="font-size: 2.6rem;">{{ interview_session.overall_score }}</span>
+                    <span class="score-label">Overall Score</span>
+                </div>
+                <div style="margin-top: 0.75rem;">
+                    {% if interview_session.overall_score >= 85 %}
+                        <span class="badge badge-success" style="font-size: 1rem;">Grade: S (Exceptional)</span>
+                    {% elif interview_session.overall_score >= 70 %}
+                        <span class="badge badge-success" style="font-size: 1rem;">Grade: A (Proficient)</span>
+                    {% elif interview_session.overall_score >= 55 %}
+                        <span class="badge badge-amber" style="font-size: 1rem;">Grade: B (Satisfactory)</span>
+                    {% else %}
+                        <span class="badge" style="background: rgba(244,63,94,0.2); color:#fda4af; font-size: 1rem;">Grade: C (Needs Review)</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Dimension Metrics Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+            <div style="background: rgba(0, 0, 0, 0.3); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.9rem; color: var(--text-muted);">Technical Accuracy</span>
+                    <i class="fas fa-code-branch" style="color: var(--accent-cyan);"></i>
+                </div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan);">{{ interview_session.technical_score }}%</div>
+                <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 0.5rem; overflow: hidden;">
+                    <div style="width: {{ interview_session.technical_score }}%; height: 100%; background: var(--accent-cyan);"></div>
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 0, 0, 0.3); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.9rem; color: var(--text-muted);">Communication Clarity</span>
+                    <i class="fas fa-comments" style="color: var(--accent-emerald);"></i>
+                </div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-emerald);">{{ interview_session.communication_score }}%</div>
+                <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 0.5rem; overflow: hidden;">
+                    <div style="width: {{ interview_session.communication_score }}%; height: 100%; background: var(--accent-emerald);"></div>
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 0, 0, 0.3); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.9rem; color: var(--text-muted);">Problem Solving & Logic</span>
+                    <i class="fas fa-lightbulb" style="color: var(--accent-amber);"></i>
+                </div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-amber);">{{ interview_session.problem_solving_score }}%</div>
+                <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 0.5rem; overflow: hidden;">
+                    <div style="width: {{ interview_session.problem_solving_score }}%; height: 100%; background: var(--accent-amber);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strengths & Areas for Improvement Roadmap -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+        <div class="glass-card" style="border-left: 4px solid var(--accent-emerald);">
+            <h4 style="font-size: 1.2rem; color: #6ee7b7; margin-bottom: 1rem;">
+                <i class="fas fa-check-circle me-2"></i> Highlighted Strengths
+            </h4>
+            <div style="white-space: pre-line; color: var(--text-main); font-size: 0.95rem; line-height: 1.7;">
+                {{ interview_session.strengths }}
+            </div>
+        </div>
+
+        <div class="glass-card" style="border-left: 4px solid var(--accent-amber);">
+            <h4 style="font-size: 1.2rem; color: #fde68a; margin-bottom: 1rem;">
+                <i class="fas fa-bullseye me-2"></i> Areas for Targeted Growth
+            </h4>
+            <div style="white-space: pre-line; color: var(--text-main); font-size: 0.95rem; line-height: 1.7;">
+                {{ interview_session.areas_for_improvement }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Question-by-Question Transcript breakdown -->
+    <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem;">Detailed Question Evaluation Transcript</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        {% for q in questions %}
+            <div class="glass-card" style="padding: 1.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <span class="badge badge-primary">Q{{ q.question_number }}</span>
+                        <span class="badge badge-amber">{{ q.category }}</span>
+                        <span class="badge badge-success">{{ q.difficulty }}</span>
+                    </div>
+                    <div style="font-weight: 700; font-size: 1.1rem; color: var(--primary);">
+                        Score: {{ q.overall_score }}/100
+                    </div>
+                </div>
+
+                <h4 style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 0.75rem;">
+                    {{ q.question_text }}
+                </h4>
+
+                <div style="background: rgba(0, 0, 0, 0.4); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem;">
+                        Your Submitted Response:
+                    </div>
+                    <p style="font-size: 0.95rem; color: var(--text-main); line-height: 1.5; white-space: pre-wrap;">
+                        {{ q.candidate_answer or "No answer provided." }}
+                    </p>
+                </div>
+
+                <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--border-glow); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem;">
+                    <div style="font-weight: 600; color: #a5b4fc; margin-bottom: 0.3rem;">
+                        <i class="fas fa-robot"></i> AI Feedback:
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-main);">{{ q.ai_feedback }}</p>
+                </div>
+
+                <details style="background: rgba(0, 0, 0, 0.25); padding: 0.75rem 1rem; border-radius: var(--radius-sm);">
+                    <summary style="cursor: pointer; font-weight: 600; color: var(--accent-cyan); font-size: 0.9rem;">
+                        <i class="fas fa-award me-1"></i> Ideal Benchmark Answer
+                    </summary>
+                    <p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                        {{ q.model_answer }}
+                    </p>
+                </details>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

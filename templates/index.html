@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}PrepAI - AI-Powered Job Interview Practice Platform{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="padding: 2rem 0;">
+    <!-- Hero Section -->
+    <div style="text-align: center; max-width: 850px; margin: 0 auto 4rem;">
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(99, 102, 241, 0.12); border: 1px solid var(--border-glow); padding: 0.4rem 1.2rem; border-radius: var(--radius-full); margin-bottom: 1.5rem; color: #a5b4fc; font-size: 0.9rem; font-weight: 600;">
+            <i class="fas fa-sparkles"></i> AI-Powered Mock Interviews & Speech Analysis
+        </div>
+        
+        <h1 style="font-size: 3.5rem; margin-bottom: 1.5rem; letter-spacing: -1px; background: linear-gradient(135deg, #ffffff 40%, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Master Your Next Technical & HR Interview with <span style="background: linear-gradient(90deg, var(--primary), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI Realism</span>
+        </h1>
+        
+        <p style="font-size: 1.2rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2.5rem;">
+            Practice dynamic interview questions tailored for <strong>Python Developers, Web Developers, and AI/ML Engineers</strong>. Receive real-time voice feedback, instant technical scores, and actionable feedback.
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('setup') }}" class="btn btn-primary" style="padding: 1rem 2.2rem; font-size: 1.1rem;">
+                    <i class="fas fa-play-circle"></i> Start Mock Interview
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                    <i class="fas fa-chart-line"></i> View Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 1rem 2.2rem; font-size: 1.1rem;">
+                    <i class="fas fa-user-plus"></i> Create Free Account
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                    <i class="fas fa-sign-in-alt"></i> Candidate Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Supported Job Roles Grid -->
+    <div style="margin-bottom: 4rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">Target Your Dream Career Role</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <!-- Role 1: Python Developer -->
+            <div class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="width: 50px; height: 50px; background: rgba(99, 102, 241, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 1.5rem;">
+                    <i class="fab fa-python"></i>
+                </div>
+                <h3 style="font-size: 1.35rem;">Python Developer</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    Generators, Decorators, GIL internals, Memory Management, Asyncio, Django/Flask API design, and Object-Oriented patterns.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto;">
+                    <span class="badge badge-primary">Core Python</span>
+                    <span class="badge badge-primary">Memory & GC</span>
+                    <span class="badge badge-primary">Concurrency</span>
+                </div>
+            </div>
+
+            <!-- Role 2: Web Developer -->
+            <div class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="width: 50px; height: 50px; background: rgba(6, 182, 212, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--accent-cyan); font-size: 1.5rem;">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h3 style="font-size: 1.35rem;">Web Developer</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    JavaScript Event Loop, Microtasks, Async/Await, CSS Rendering Pipeline, React/SSR hydration, CORS, and REST Security.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto;">
+                    <span class="badge badge-success">Frontend</span>
+                    <span class="badge badge-success">APIs & CORS</span>
+                    <span class="badge badge-success">Performance</span>
+                </div>
+            </div>
+
+            <!-- Role 3: AI/ML Engineer -->
+            <div class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="width: 50px; height: 50px; background: rgba(168, 85, 247, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--accent-purple); font-size: 1.5rem;">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 style="font-size: 1.35rem;">AI/ML Engineer</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    Transformers, Attention mechanisms, RAG vector retrieval, Overfitting regularization, Deep Learning loss backpropagation.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto;">
+                    <span class="badge badge-amber">Transformers</span>
+                    <span class="badge badge-amber">RAG & LLMs</span>
+                    <span class="badge badge-amber">Model Eval</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Features Section -->
+    <div class="glass-card" style="padding: 3rem 2rem; margin-bottom: 3rem;">
+        <h2 style="text-align: center; margin-bottom: 2.5rem; font-size: 2rem;">How PrepAI Prepares You For Success</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; text-align: center;">
+            <div>
+                <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-microphone-alt"></i></div>
+                <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Voice & Speech Recognition</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Speak your answers directly via microphone or type code snippets. Web Speech API transcribes your answers in real time.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem; color: var(--accent-cyan); margin-bottom: 1rem;"><i class="fas fa-volume-up"></i></div>
+                <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">AI Interactive Interviewer</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">The AI interviewer reads out questions with natural speech synthesis and displays speaking waveform animations.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem; color: var(--accent-emerald); margin-bottom: 1rem;"><i class="fas fa-chart-pie"></i></div>
+                <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Multi-Dimension Scoring</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Evaluates Technical Accuracy, Communication Clarity, and Problem Solving logic with detailed model answers.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem; color: var(--accent-amber); margin-bottom: 1rem;"><i class="fas fa-history"></i></div>
+                <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Progress Analytics</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Track your historical performance trends and radar skill metrics stored safely in MySQL database.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Candidate Dashboard & Analytics - PrepAI{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Dashboard Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem;">Candidate Analytics Dashboard</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+                Track your interview performance metrics and skill progression over time
+            </p>
+        </div>
+        <a href="{{ url_for('setup') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Practice Interview
+        </a>
+    </div>
+
+    <!-- Overview Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+        <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 54px; height: 54px; background: rgba(99, 102, 241, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.6rem;">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Total Interviews</div>
+                <div style="font-size: 1.8rem; font-weight: 800;">{{ total_interviews }}</div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 54px; height: 54px; background: rgba(16, 185, 129, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--accent-emerald); font-size: 1.6rem;">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Average Overall Score</div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-emerald);">{{ avg_score }}/100</div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+            <div style="width: 54px; height: 54px; background: rgba(6, 182, 212, 0.2); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--accent-cyan); font-size: 1.6rem;">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Primary Target Role</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">
+                    {{ current_user.target_role if current_user else "Python Developer" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Visualizations -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <!-- Line Chart Card -->
+        <div class="glass-card">
+            <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-chart-line" style="color: var(--primary);"></i> Score Progress Trend
+            </h3>
+            <canvas id="perfTrendChart" style="max-height: 260px;"></canvas>
+        </div>
+
+        <!-- Radar Chart Card -->
+        <div class="glass-card">
+            <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-radar" style="color: var(--accent-cyan);"></i> Skill Matrix Breakdown
+            </h3>
+            <canvas id="skillsRadarChart" style="max-height: 260px;"></canvas>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="glass-card">
+        <h3 style="font-size: 1.35rem; margin-bottom: 1.5rem;">Past Interview Sessions</h3>
+
+        {% if sessions %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">
+                            <th style="padding: 1rem;">ID</th>
+                            <th style="padding: 1rem;">Job Role</th>
+                            <th style="padding: 1rem;">Type</th>
+                            <th style="padding: 1rem;">Score</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Status</th>
+                            <th style="padding: 1rem; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sessions %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
+                                <td style="padding: 1rem; font-family: var(--font-code); font-size: 0.9rem; color: var(--text-muted);">#{{ s.id }}</td>
+                                <td style="padding: 1rem; font-weight: 600; color: var(--text-main);">{{ s.job_role }}</td>
+                                <td style="padding: 1rem;">
+                                    <span class="badge badge-primary" style="font-size: 0.8rem;">{{ s.interview_type }}</span>
+                                </td>
+                                <td style="padding: 1rem; font-weight: 700; color: {% if s.overall_score >= 75 %}#6ee7b7{% elif s.overall_score >= 55 %}#fde68a{% else %}#fda4af{% endif %};">
+                                    {{ s.overall_score }}/100
+                                </td>
+                                <td style="padding: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                                    {{ s.created_at.strftime('%b %d, %Y') }}
+                                </td>
+                                <td style="padding: 1rem;">
+                                    {% if s.status == 'completed' %}
+                                        <span class="badge badge-success" style="font-size: 0.75rem;">Completed</span>
+                                    {% else %}
+                                        <span class="badge badge-amber" style="font-size: 0.75rem;">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem; text-align: right;">
+                                    {% if s.status == 'completed' %}
+                                        <a href="{{ url_for('report', session_id=s.id) }}" class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                                            <i class="fas fa-file-alt"></i> View Report
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('interview_room', session_id=s.id) }}" class="btn btn-primary" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                                            <i class="fas fa-play"></i> Resume
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p style="font-size: 1.1rem; margin-bottom: 1rem;">No interview sessions recorded yet.</p>
+                <a href="{{ url_for('setup') }}" class="btn btn-primary">Start Your First Mock Interview</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

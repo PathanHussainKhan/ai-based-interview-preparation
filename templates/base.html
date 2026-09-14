@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Interview Preparation System{% endblock %}</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Practice realistic AI-powered job interviews for Python Developer, Web Developer, and AI/ML Engineer roles with real-time feedback and speech evaluation.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Glass Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand-logo">
+                <div class="brand-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <span>Prep<span class="highlight">AI</span></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                {% if session.get('user_id') %}
+                    <li><a href="{{ url_for('setup') }}" class="nav-link">Start Practice</a></li>
+                    <li><a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a></li>
+                {% endif %}
+            </ul>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                {% if session.get('user_id') %}
+                    <div class="user-badge">
+                        <i class="fas fa-user-circle"></i>
+                        <span>{{ current_user.username if current_user else session.get('username') }}</span>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Log In</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span><i class="fas fa-info-circle me-2"></i> {{ message }}</span>
+                        <button onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer;"><i class="fas fa-times"></i></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Body -->
+    <main class="main-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+                <p>&copy; 2026 <strong>PrepAI - AI Interview Preparation System</strong>. All rights reserved.</p>
+            </div>
+            <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                <span><i class="fas fa-shield-alt"></i> Python Flask & MySQL</span>
+                <span><i class="fas fa-microphone"></i> Web Speech API</span>
+                <span><i class="fas fa-brain"></i> AI Evaluator</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared Speech API Assistant Script -->
+    <script src="{{ url_for('static', filename='js/speech.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

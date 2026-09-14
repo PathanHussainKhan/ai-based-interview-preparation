@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Configure Interview Session - PrepAI{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 900px; margin: 1rem auto;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Configure Your Mock Interview</h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">Select your target job role, interview type, and difficulty parameters</p>
+    </div>
+
+    <div class="glass-card">
+        <!-- 1. Select Job Role -->
+        <div style="margin-bottom: 2rem;">
+            <label class="form-label" style="font-size: 1.1rem; color: var(--text-main);">1. Select Target Job Role</label>
+            
+            <div class="role-grid">
+                <div class="role-card selected" data-role="Python Developer">
+                    <div class="role-icon"><i class="fab fa-python"></i></div>
+                    <h4 style="font-size: 1.1rem;">Python Developer</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Generators, Decorators, Memory, GIL, OOP & Async</p>
+                </div>
+
+                <div class="role-card" data-role="Web Developer">
+                    <div class="role-icon" style="color: var(--accent-cyan);"><i class="fas fa-laptop-code"></i></div>
+                    <h4 style="font-size: 1.1rem;">Web Developer</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">JavaScript Event Loop, DOM, CSSOM, CORS & Performance</p>
+                </div>
+
+                <div class="role-card" data-role="AI/ML Engineer">
+                    <div class="role-icon" style="color: var(--accent-purple);"><i class="fas fa-brain"></i></div>
+                    <h4 style="font-size: 1.1rem;">AI/ML Engineer</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Transformers, Self-Attention, RAG, Overfitting & PyTorch</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Select Interview Type -->
+        <div style="margin-bottom: 2rem;">
+            <label class="form-label" style="font-size: 1.1rem; color: var(--text-main);">2. Select Interview Category</label>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                <label class="role-card selected" style="align-items: center; justify-content: center; text-align: center; padding: 1.25rem;" id="type-tech-label">
+                    <input type="radio" name="interview_type" value="Technical" checked style="display:none;">
+                    <i class="fas fa-cogs" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 0.5rem;"></i>
+                    <span style="font-weight: 600;">Technical Deep-Dive</span>
+                </label>
+
+                <label class="role-card" style="align-items: center; justify-content: center; text-align: center; padding: 1.25rem;" id="type-hr-label">
+                    <input type="radio" name="interview_type" value="HR" style="display:none;">
+                    <i class="fas fa-users" style="font-size: 1.5rem; color: var(--accent-emerald); margin-bottom: 0.5rem;"></i>
+                    <span style="font-weight: 600;">HR & Behavioral</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 3. Experience & Question Count -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem;">
+            <div>
+                <label class="form-label" for="exp_level">Experience Target</label>
+                <select id="exp_level" class="form-control">
+                    <option value="Entry Level">Entry Level / Graduate</option>
+                    <option value="Mid Level" selected>Mid Level (2-4 Years)</option>
+                    <option value="Senior Level">Senior / Lead (5+ Years)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label" for="q_count">Number of Questions</label>
+                <select id="q_count" class="form-control">
+                    <option value="3">3 Questions (Express Practice)</option>
+                    <option value="5" selected>5 Questions (Standard Practice)</option>
+                    <option value="7">7 Questions (Comprehensive Test)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Launch Button -->
+        <div style="text-align: center;">
+            <button id="btn-launch" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.15rem; width: 100%; max-width: 400px;">
+                <i class="fas fa-play"></i> Initialize AI Interview Room
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let selectedRole = 'Python Developer';
+    let selectedType = 'Technical';
+
+    // Role selection
+    document.querySelectorAll('.role-grid .role-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.role-grid .role-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedRole = card.getAttribute('data-role');
+        });
+    });
+
+    // Type selection
+    const techLabel = document.getElementById('type-tech-label');
+    const hrLabel = document.getElementById('type-hr-label');
+
+    techLabel.addEventListener('click', () => {
+        techLabel.classList.add('selected');
+        hrLabel.classList.remove('selected');
+        selectedType = 'Technical';
+    });
+
+    hrLabel.addEventListener('click', () => {
+        hrLabel.classList.add('selected');
+        techLabel.classList.remove('selected');
+        selectedType = 'HR';
+    });
+
+    // Launch Handler
+    const launchBtn = document.getElementById('btn-launch');
+    launchBtn.addEventListener('click', () => {
+        const expLevel = document.getElementById('exp_level').value;
+        const qCount = document.getElementById('q_count').value;
+
+        launchBtn.disabled = true;
+        launchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Dynamic Questions...';
+
+        fetch('/api/setup_interview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                job_role: selectedRole,
+                interview_type: selectedType,
+                experience_level: expLevel,
+                total_questions: qCount
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                window.location.href = data.redirect_url;
+            }
+        })
+        .catch(err => {
+            launchBtn.disabled = false;
+            launchBtn.innerHTML = '<i class="fas fa-play"></i> Initialize AI Interview Room';
+            alert("Error initializing session. Please try again.");
+        });
+    });
+});
+</script>
+{% endblock %}

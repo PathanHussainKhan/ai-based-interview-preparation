@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Candidate Registration - PrepAI{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 480px; margin: 2rem auto;">
+    <div class="glass-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.5rem;">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2 style="font-size: 1.8rem;">Create Candidate Account</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.4rem;">Start practicing job interviews with AI evaluation</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="e.g. alex_developer" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="alex@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="target_role">Primary Target Role</label>
+                <select id="target_role" name="target_role" class="form-control">
+                    <option value="Python Developer" selected>Python Developer</option>
+                    <option value="Web Developer">Web Developer</option>
+                    <option value="AI/ML Engineer">AI/ML Engineer</option>
+                    <option value="Data Scientist">Data Scientist</option>
+                    <option value="DevOps Engineer">DevOps Engineer</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="experience_level">Experience Level</label>
+                <select id="experience_level" name="experience_level" class="form-control">
+                    <option value="Entry Level">Entry Level / Graduate</option>
+                    <option value="Mid Level" selected>Mid Level (2-4 Years)</option>
+                    <option value="Senior Level">Senior / Lead (5+ Years)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; margin-top: 0.5rem;">
+                <i class="fas fa-user-check"></i> Register & Begin Practice
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('login') }}" style="font-weight: 600;">Log In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
